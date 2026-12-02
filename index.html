@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Machine 4 | Decimal32 Simulator</title>
+        <link rel="stylesheet" href="css/style.css">
+        <script src="js/dpd.js" defer></script>
+        <script src="js/decimal.js" defer></script>
+        <script src="js/app.js" defer></script>
+    </head>
+
+    <body>
+        <header>
+            <h1>Computing Machine</h1>
+            <p>Case Project #2 — Data Type Machine</p>
+        </header>
+
+        <main>
+            <section id="decimal32" aria-labelledby="decimal32-title">
+                <h2 id="decimal32-title">Machine 4: Decimal 32-bit Floating-Point Machine</h2>
+                <p>IEEE 754 decimal single-precision operations (DPD encoding)</p>
+
+                <article>
+                    <h3>1. Decimal to decimal-based single-precision</h3>
+                    <form id="decimal32-convert">
+                        <div class="fields">
+                            <label>
+                                Decimal number
+                                <input name="value" value="-13.25" required>
+                            </label>
+                        </div>
+                        <p class="hint">Accepts scientific notation, NaN, Infinity, -Infinity and signed zero. Conversion uses nearest-even.</p>
+                        <button type="submit">Convert</button>
+                    </form>
+                    <div class="output" id="decimal32-convert-result" aria-live="polite">
+                        <p class="hint">IEEE 754 representation will appear here.</p>
+                    </div>
+                </article>
+
+                <article>
+                    <h3>2. Rounding methods</h3>
+                    <form id="decimal32-round">
+                        <div class="fields">
+                            <label>
+                                Input format
+                                <select name="base">
+                                    <option value="10">Decimal</option>
+                                    <option value="2">Binary</option>
+                                </select>
+                            </label>
+                            <label>
+                                Number
+                                <input name="value" value="2.125" required>
+                            </label>
+                            <label>
+                                Target decimal fractional digits
+                                <input type="number" name="places" min="0" max="128" value="2" required>
+                            </label>
+                        </div>
+                        <p class="hint">Binary input is converted exactly to decimal. The target counts decimal places after the decimal point. Round-up means toward +∞; round-down means toward −∞.</p>
+                        <button type="submit">Compare rounding methods</button>
+                    </form>
+                    <div class="output" id="decimal32-round-result" aria-live="polite">
+                        <p class="hint">All four rounded results will appear here.</p>
+                    </div>
+                </article>
+
+                <article>
+                    <h3>3. Floating-point arithmetic</h3>
+                    <form id="decimal32-arithmetic">
+                        <div class="fields">
+                            <label>
+                                Operation
+                                <select name="op">
+                                    <option value="subtract">Subtraction</option>
+                                    <option value="divide">Division</option>
+                                </select>
+                            </label>
+                            <label>
+                                Rounding method
+                                <select name="mode">
+                                    <option value="nearest">Nearest, ties-to-even</option>
+                                    <option value="chop">Chopping</option>
+                                    <option value="up">Round-up</option>
+                                    <option value="down">Round-down</option>
+                                </select>
+                            </label>
+                            <label>
+                                Operand A format
+                                <select name="formatA">
+                                    <option value="decimal">Decimal</option>
+                                    <option value="hex">IEEE hexadecimal (DPD)</option>
+                                </select>
+                            </label>
+                            <label>
+                                Operand A
+                                <input name="a" value="1" required>
+                            </label>
+                            <label>
+                                Operand B format
+                                <select name="formatB">
+                                    <option value="decimal">Decimal</option>
+                                    <option value="hex">IEEE hexadecimal (DPD)</option>
+                                </select>
+                            </label>
+                            <label>
+                                Operand B
+                                <input name="b" value="3" required>
+                            </label>
+                        </div>
+                        <p class="hint">Hex input must be exactly 8 hex digits (optional 0x prefix). Decimal inputs are first converted to decimal32 using nearest-even; the selected rounding mode applies to the operation result.</p>
+                        <button type="submit">Calculate</button>
+                    </form>
+                    <div class="output" id="decimal32-arithmetic-result" aria-live="polite">
+                        <p class="hint">Arithmetic steps and result will appear here.</p>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <footer>Computing Machine — IEEE 754 Decimal32 Simulator</footer>
+    </body>
+</html>
