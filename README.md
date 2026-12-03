@@ -1,61 +1,56 @@
-# Computing Machine — Machine 4 (Decimal32)
+# Decimal 32-bit Floating-Point Machine
 
-A simple offline web simulator for IEEE 754 decimal single-precision operations. Built with plain HTML, CSS and JavaScript, with no framework, server or external dependencies.
+Web app for IEEE 754 decimal32 (DPD): conversion, rounding methods, subtraction and division.
 
-## Run the website
+- Live site: ADD LINK (also put it in the repo's About / Website field)
+- Video walkthrough: ADD YOUTUBE LINK
+- Run: open `index.html` in a browser.
+- Files: `index.html`, `css/style.css`, `js/dpd.js`, `js/decimal.js`, `js/app.js`, `ANALYSIS.md`, `screenshots/`
 
-1. Extract the ZIP file.
-2. Open `index.html` in a modern browser (Chrome, Edge or Firefox).
-3. Choose one of the three forms: conversion, rounding or arithmetic.
+## Test cases (type the input, compare with the expected output)
 
-Alternatively, serve the project folder with `python -m http.server 8000` and visit `http://localhost:8000`.
-
-## Project structure
-
-```text
-computing-machine/
-├── index.html      # Forms and result containers
-├── css/
-│   └── style.css   # Minimal styling
-├── js/
-│   ├── dpd.js      # Densely Packed Decimal encoding and decoding
-│   ├── decimal.js  # Decimal32 calculations, parsing and rounding
-│   └── app.js      # Form handling and result display
-├── tests/
-│   └── test.js     # Machine 4 regression tests
-├── ANALYSIS.md     # Technical analysis
-├── README.md       # Setup and usage
-└── .nojekyll       # GitHub Pages configuration
-```
-
-## Features
-
-- Decimal to IEEE 754 decimal32 conversion using DPD encoding, with spaced binary fields, hexadecimal, decimal and classification.
-- Four rounding methods: chopping (toward zero), round-up (toward positive infinity), round-down (toward negative infinity), and nearest with ties-to-even.
-- Rounding demonstration accepts decimal and binary input; the target is the number of decimal fractional places.
-- Subtraction and division accept decimal or 8-digit IEEE DPD hexadecimal operands independently. Decimal operands are converted using nearest-even before the selected rounding method is applied to the operation result.
-- Step-by-step solutions, signed zero, NaN, infinity, subnormals, overflow and underflow.
-
-## Sample tests
-
-| Feature | Input | Expected output |
+### 1. Convert
+| Input | Hex | Decimal shown |
 |---|---|---|
-| Conversion | -7.50 | `0xA23003D0` |
-| Conversion | 1e-101 | `0x00000001` |
-| Rounding | 2.125, 2 places | chop 2.12; up 2.13; down 2.12; nearest 2.12 |
-| Subtraction | 7.50 - 2.25 | 5.25 |
-| Division | 1 / 3, nearest | 0.3333333 |
-| Division | 1 / 3, round-up | 0.3333334 |
-| Invalid operation | 0 / 0 | NaN |
+| -13.25 | 0xA23005A5 | -13.25 |
+| 7.50 | 0x223003D0 | 7.50 |
+| 0 | 0x22500000 | 0 |
+| -0 | 0xA2500000 | -0 |
+| 9.999999e96 | 0x77F3FCFF | 9999999E+90 |
+| 1e97 | 0x78000000 | Infinity (overflow) |
+| 1e-101 | 0x00000001 | 1E-101 (smallest subnormal) |
+| 1e-102 | 0x00000000 | 0E-101 (underflow) |
+| 1234567.89 | 0x2654D2E8 | 1234568 (rounded) |
+| Infinity / -Infinity / NaN | 0x78000000 / 0xF8000000 / 0x7C000000 | |
 
-Run the regression suite with Node.js (not required to use the website):
+### 2. Rounding (chop / up / down / nearest-even)
+| Format, number, digits | Results |
+|---|---|
+| Decimal 2.125, 2 places | 2.12 / 2.13 / 2.12 / 2.12 |
+| Decimal 2.135, 2 places | 2.13 / 2.14 / 2.13 / 2.14 |
+| Decimal -2.125, 2 places | -2.12 / -2.12 / -2.13 / -2.12 |
+| Decimal 2.5, 0 places | 2 / 3 / 2 / 2 |
+| Decimal 3.14159, 3 significant | 3.14 / 3.15 / 3.14 / 3.14 |
+| Decimal 9.99, 2 significant | 9.9 / 10 / 9.9 / 10 |
+| Binary 10.101, 2 places | 10.10 / 10.11 / 10.10 / 10.10 (decimal 2.50 / 2.75 / 2.50 / 2.50) |
+| Binary 1011.1, 0 places | 1011 / 1100 / 1011 / 1100 |
 
-```sh
-node tests/test.js
-```
-
-## Publish to GitHub
-
-Upload the contents of the project folder to a repository (public, or grant the instructor access). To deploy with GitHub Pages, choose **Settings → Pages → Deploy from a branch**, then choose `main` and `/ (root)`. The project does not automatically upload or deploy itself.
-
-See `ANALYSIS.md` for implementation details and limitations.
+### 3. Arithmetic
+| A, B, operation, mode | Result (hex, decimal) |
+|---|---|
+| 7.50 - 2.25, nearest | 0x223002A5, 5.25 |
+| 0xA23003D0 (hex) - 2.25, nearest | 0xA23002FD, -9.75 |
+| 1 - 1, round-down | 0xA2500000, -0 |
+| Infinity - Infinity | 0x7C000000, NaN |
+| 10000000 - 0.0000001, nearest | 0x26600000, 10000000 |
+| 1 / 3, nearest | 0x2DE6CDB3, 0.3333333 |
+| 1 / 3, chop | 0x2DE6CDB3, 0.3333333 |
+| 1 / 3, round-up | 0x2DE6CDB4, 0.3333334 |
+| 1 / 3, round-down | 0x2DE6CDB3, 0.3333333 |
+| 1 / 0 | 0x78000000, Infinity |
+| -1 / 0 | 0xF8000000, -Infinity |
+| 0 / 0 | 0x7C000000, NaN |
+| 1 / Infinity | 0x00000000, 0E-101 (zero) |
+| 1e-100 / 3, nearest | 0x00000003, 3E-101 |
+| 9e96 / 1e-5, chop | 0x77F3FCFF, 9999999E+90 |
+| 9e96 / 1e-5, nearest | 0x78000000, Infinity |

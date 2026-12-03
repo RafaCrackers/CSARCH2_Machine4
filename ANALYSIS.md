@@ -1,46 +1,15 @@
-# Machine 4 — Technical Analysis
+# Analysis: Decimal 32-bit Floating-Point Machine
 
-## Scope
+**Format.** IEEE 754 decimal32 with DPD encoding: 1 sign bit | 5-bit combination field | 6-bit exponent continuation | 20-bit coefficient continuation (two 10-bit declets). Precision is 7 digits, bias 101, adjusted exponent range -95 to 96, quantum range -101 to 90. Value = (-1)^sign x coefficient x 10^exponent. Hex input must be DPD.
 
-Machine 4 simulates IEEE 754 decimal32 conversion, rounding, subtraction and division. The user interface is separate from the calculation logic. Exact fractions using JavaScript BigInt avoid loss of precision from native floating-point arithmetic.
+**Exact math.** Inputs become BigInt fractions (numerator/denominator), so no JavaScript floating-point error occurs.
 
-## Decimal32 representation
+**Conversion.** Pick the finest quantum that fits 7 digits, round the coefficient (nearest-even), handle carry, overflow, subnormals and underflow, then pack the fields. Exact results move toward the typed exponent (7.50 keeps exponent -2).
 
-| Parameter | Value |
-|---|---:|
-| Total bits | 32 |
-| Sign bits | 1 |
-| Combination field | 5 bits |
-| Exponent continuation | 6 bits |
-| Coefficient continuation | 20 bits |
-| Coefficient precision | 7 decimal digits |
-| Exponent bias | 101 |
-| Quantum exponent range | -101 to 90 |
-| Adjusted normal exponent range | -95 to 96 |
+**Rounding demo.** Works in the input's own base: decimal input is rounded in base 10, binary input in base 2 (a decimal equivalent is also shown). The target can be digits after the point or significant digits. Each method uses guard, round and sticky values from the exact remainder. Chop = toward zero, round-up = toward +Infinity, round-down = toward -Infinity, nearest = ties-to-even.
 
-A finite value is (-1)^sign × coefficient × 10^quantum. This implementation uses Densely Packed Decimal (DPD), not Binary Integer Decimal (BID). The leading coefficient digit and two high exponent bits form the combination field. The remaining six digits are encoded as two ten-bit declets. The decoder accepts all 1024 declet patterns, including 24 redundant patterns; the encoder emits canonical patterns.
+**Arithmetic.** Subtraction aligns the coefficients to the smaller exponent and subtracts. Division shows a long division (7 digits + guard + round + sticky). Both are rounded with the chosen mode. Decimal operands are first converted with nearest-even.
 
-## Conversion and arithmetic
+**Special cases.** Signed zero, Infinity, NaN (quiet), x/0, 0/0, Inf-Inf, x/Inf, overflow, underflow. Not modelled: exception flags, signaling NaN, NaN payloads.
 
-Decimal text is parsed into an exact numerator and denominator, preserving sign and preferred quantum. The encoder selects a quantum that fits the available coefficient precision and exponent range, rounds the coefficient, and packs the fields. Exact results preserve their preferred quantum when possible.
-
-Subtraction aligns the coefficients to a common power of ten, then subtracts the signed coefficients. Division forms an exact fraction of coefficients and subtracts the quantum exponents. Both operations round the result to decimal32 and show the calculation steps.
-
-## Rounding
-
-Chopping discards extra digits toward zero. Round-up moves toward positive infinity, and round-down toward negative infinity. Nearest-even increments the magnitude if the discarded portion is more than half, or exactly half with an odd last retained digit.
-
-The rounding demonstration uses decimal fractional places, even for binary input. The decimal coefficient rounding routine also computes guard and round digits and a sticky flag from the exact remainder to explain the rounding decision. Decimal arithmetic operands are converted using nearest-even before the selected result rounding mode is applied.
-
-## Special cases and limitations
-
-Signed zero, normal/subnormal values, infinities, canonical quiet NaN, overflow, underflow and division by zero are handled. This educational simulator does not expose IEEE exception flags, signaling-NaN traps or NaN payload propagation. Hex input must use DPD. Numeric input is limited to 1000 characters and exponent scale magnitude 2000; rounding demonstrations allow 0–128 fractional places.
-
-## Verification
-
-Run `node tests/test.js` to check the DPD mapping, known decimal32 encodings, arithmetic, special values and rounding.
-
-## References
-
-- Mike Cowlishaw, Densely Packed Decimal encoding: https://speleotrove.com/decimal/DPDecimal.html
-- IBM Decimal Encoding Specification: https://speleotrove.com/decimal/dbspec.html
+**Verification.** Results were compared with Python's `decimal` module (prec 7, Emax 96, Emin -95) on 2,924 random subtractions and divisions; all matched except 3 chop-mode cases whose 9-digit operands Python chops but this machine rounds to nearest first (documented policy).

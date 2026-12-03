@@ -1,102 +1,70 @@
-/* Machine 4 UI controller. Calculations are delegated to decimal.js. */
+/* Page controller: reads the forms, calls decimal.js, prints the results. */
 (function () {
     'use strict';
+    const m = globalThis.Decimal32Machine;
 
-    const machine = globalThis.Decimal32Machine;
-    const el = (tag, text, className) => {
-        const node = document.createElement(tag);
-        if (text !== undefined)
-            node.textContent = String(text);
-        if (className)
-            node.className = className;
-        return node;
-    };
-    const line = (out, label, value, mono = false) => {
-        const p = el('p');
-        p.append(el('strong', label + ': '), el('span', value, mono ? 'mono' : ''));
-        out.append(p);
-    };
-    const heading = (out, text) => out.append(el('h4', text));
-
-    function table(out, headers, rows) {
-        const wrap = el('div', undefined, 'table-wrap'), t = el('table');
-        wrap.tabIndex = 0;
-        wrap.setAttribute('aria-label', 'Scrollable results table');
-        const head = el('thead'), tr = el('tr');
-        headers.forEach(h => {
-            const th = el('th', h);
-            th.scope = 'col';
-            tr.append(th);
+    function add(out, tag, text) {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        out.append(e);
+        return e;
+    }
+    function list(out, title, items) {
+        add(out, 'h4', title);
+        const ol = document.createElement('ol');
+        items.forEach(s => add(ol, 'li', s));
+        out.append(ol);
+    }
+    function show(out, raw) {
+        const d = m.describe(raw);
+        add(out, 'p', 'Binary (sign | combination | exponent | declets): ' + d.binary);
+        add(out, 'p', 'Hexadecimal: ' + d.hex);
+        add(out, 'p', 'Decimal: ' + d.decimal + '   (' + d.type + ')');
+    }
+    function table(out, head, rows) {
+        const t = document.createElement('table');
+        t.border = 1;
+        [head, ...rows].forEach((row, i) => {
+            const tr = document.createElement('tr');
+            row.forEach(v => add(tr, i ? 'td' : 'th', v));
+            t.append(tr);
         });
-        head.append(tr);
-        t.append(head);
-        const body = el('tbody');
-        rows.forEach(row => {
-            const r = el('tr');
-            row.forEach(v => r.append(el('td', v)));
-            body.append(r);
-        });
-        t.append(body);
-        wrap.append(t);
-        out.append(wrap);
+        out.append(t);
     }
-
-    function steps(out, items) {
-        heading(out, 'Step-by-step solution');
-        const list = el('ol');
-        items.forEach(s => list.append(el('li', s, 'mono')));
-        out.append(list);
-    }
-
-    function floatResult(out, raw) {
-        const d = machine.describe(raw);
-        const fields = 'sign | combination | exponent continuation | DPD declets';
-        line(out, `Binary (${fields})`, d.binary, true);
-        line(out, 'Hexadecimal', d.hex, true);
-        line(out, 'Decimal', d.decimal, true);
-        line(out, 'Classification', d.type);
-    }
-    // Use textContent rather than HTML interpolation to safely display user input.
     function bind(id, handler) {
         const form = document.getElementById(id), out = document.getElementById(id + '-result');
-        form.addEventListener('submit', event => {
-            event.preventDefault();
+        form.addEventListener('submit', e => {
+            e.preventDefault();
             out.replaceChildren();
-            try {
-                handler(Object.fromEntries(new FormData(form)), out);
-            } catch (error) {
-                out.replaceChildren(el('p', error.message, 'error'));
-            }
+            try { handler(Object.fromEntries(new FormData(form)), out); }
+            catch (err) { add(out, 'p', 'Error: ' + err.message); }
         });
     }
 
-    bind('decimal32-convert', (values, out) => {
-        const result = machine.encode(machine.parse(values.value));
-        heading(out, 'Final representation');
-        floatResult(out, result.raw);
-        steps(out, result.steps);
+    bind('convert', (v, out) => {
+        const r = m.encode(m.parse(v.value));
+        show(out, r.raw);
+        list(out, 'Steps', r.steps);
     });
 
-    bind('decimal32-round', (values, out) => {
-        const result = machine.roundPlaces(values.value, Number(values.base), values.places);
-        out.append(el('p', result.explanation));
-        const rows = result.results.map(item => [item.mode, item.value, item.increment ? 'Yes' : 'No']);
-        table(out, ['Rounding method', 'Rounded result', 'Magnitude incremented?'], rows);
+    bind('round', (v, out) => {
+        const r = m.roundPlaces(v.value, Number(v.base), v.count, v.kind);
+        add(out, 'p', r.explanation);
+        const bin = v.base === '2';
+        table(out, bin ? ['Method', 'Result (binary)', 'Decimal value'] : ['Method', 'Result'],
+            r.results.map(x => bin ? [x.mode, x.value, x.decimal] : [x.mode, x.value]));
     });
 
-    bind('decimal32-arithmetic', (values, out) => {
-        const a = machine.input(values.a, values.formatA);
-        const b = machine.input(values.b, values.formatB);
-        const result = machine.arithmetic(a, b, values.op, values.mode);
-        heading(out, 'Operands after decimal32 (DPD) conversion');
-        const rows = [a, b].map((operand, index) => {
-            const data = machine.describe(operand.raw);
-            return [index === 0 ? 'A' : 'B', data.binary, data.hex, data.decimal];
+    bind('arith', (v, out) => {
+        const a = m.input(v.a, v.formatA), b = m.input(v.b, v.formatB);
+        // Show how each operand was converted (decimal text) or unpacked (hex).
+        [['A', v.a, v.formatA, a], ['B', v.b, v.formatB, b]].forEach(([n, text, f, x]) => {
+            if (f === 'decimal') list(out, 'Operand ' + n + ' conversion', m.encode(m.parse(text)).steps);
+            else add(out, 'p', 'Operand ' + n + ' read from hex ' + text + ' as ' + m.describe(x.raw).decimal);
         });
-        table(out, ['Operand', 'Binary fields', 'Hexadecimal', 'Decimal'], rows);
-        line(out, 'Rounding method', machine.MODES[values.mode]);
-        steps(out, result.steps);
-        heading(out, 'Final result');
-        floatResult(out, result.raw);
+        const r = m.arithmetic(a, b, v.op, v.mode);
+        list(out, 'Operation steps (' + m.MODES[v.mode] + ')', r.steps);
+        add(out, 'h4', 'Final result');
+        show(out, r.raw);
     });
 })();
