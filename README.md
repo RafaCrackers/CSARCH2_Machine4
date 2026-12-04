@@ -40,7 +40,6 @@ CSARCH2_Machine4/
 │   └── README.md
 ├── ANALYSIS.md
 ├── README.md
-└── .nojekyll
 ```
 
 ## Test evidence
