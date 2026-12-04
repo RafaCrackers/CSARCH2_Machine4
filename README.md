@@ -38,8 +38,6 @@ CSARCH2_Machine4/
 │   ├── rounding/
 │   ├── arithmetic/
 │   └── README.md
-├── tests/
-│   └── test.js
 ├── ANALYSIS.md
 ├── README.md
 └── .nojekyll
