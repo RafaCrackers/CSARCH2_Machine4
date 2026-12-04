@@ -57,14 +57,6 @@ The [screenshot index](screenshots/README.md) contains 27 distinct captures grou
 | Division | 6 |
 | Total | 27 |
 
-To repeat the checks against the calculation engine, install Node.js (only needed for automated tests) and run:
-
-```sh
-node tests/test.js
-```
-
-The test script compares the calculation outputs with the documented screenshot cases; it does not automate the browser interface. The screenshots are representative examples rather than exhaustive coverage of all inputs.
-
 ## Implementation notes
 
 - Decimal32 uses seven significant decimal digits and DPD encoding (not BID).
