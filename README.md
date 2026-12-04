@@ -6,8 +6,8 @@ A web-based simulator for IEEE 754 decimal single-precision (Decimal32) using De
 
 ## Project links
 
-- **Live simulator:** PASTE_DEPLOYED_WEBSITE_URL_HERE
-- **YouTube demonstration:** PASTE_YOUTUBE_URL_HERE
+- **Live simulator:** [Deployment Link](https://rafacrackers.github.io/CSARCH2_Machine4/)
+- **YouTube demonstration:** [Demo Video](https://youtu.be/z0fRwFB9jjs)
 - **Source repository:** [CSARCH2_Machine4](https://github.com/RafaCrackers/CSARCH2_Machine4)
 - **Analysis write-up:** [ANALYSIS.md](ANALYSIS.md)
 - **Test case screenshots:** [Screenshot index](screenshots/README.md)
@@ -19,12 +19,6 @@ A web-based simulator for IEEE 754 decimal single-precision (Decimal32) using De
 | Decimal32 conversion | Converts decimal inputs, including special values, to spaced binary and hexadecimal representations. |
 | Rounding methods | Demonstrates chopping, round-up, round-down and nearest ties-to-even. Accepts decimal and binary inputs, with fractional or significant-digit precision. |
 | Arithmetic operations | Performs subtraction and division with a selectable rounding method; accepts decimal or DPD hexadecimal operands and displays step-by-step solutions plus decimal, binary and hexadecimal results. |
-
-## How to run
-
-1. Open the live simulator link above, or clone/download the repository.
-2. Open `index.html` in Chrome, Edge or another modern browser.
-3. Select a feature, enter the inputs and click Convert, Round or Calculate.
 
 No build process, server or external JavaScript library is required. For GitHub Pages, publish the `main` branch from `/ (root)` if using branch-based deployment. Keep the existing custom domain or hosting settings if already configured.
 
