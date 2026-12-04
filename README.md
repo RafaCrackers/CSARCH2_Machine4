@@ -7,7 +7,7 @@ A web-based simulator for IEEE 754 decimal single-precision (Decimal32) using De
 ## Project links
 
 - **Live simulator:** [Deployment Link](https://rafacrackers.github.io/CSARCH2_Machine4/)
-- **YouTube demonstration:** [Demo Video](https://youtu.be/z0fRwFB9jjs)
+- **YouTube demonstration:** [Demo Video Link](https://youtu.be/z0fRwFB9jjs)
 - **Source repository:** [CSARCH2_Machine4](https://github.com/RafaCrackers/CSARCH2_Machine4)
 - **Analysis write-up:** [ANALYSIS.md](ANALYSIS.md)
 - **Test case screenshots:** [Screenshot index](screenshots/README.md)
