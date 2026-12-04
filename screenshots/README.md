@@ -107,25 +107,3 @@ The expected results are also checked by the local test script. Screenshots demo
 | --- | --- | --- |
 | [TC27](arithmetic/division/edge-cases/TC27-division-underflow.png) | `1e-101` ÷ `10` (decimal, nearest) | `0E-101`; `0x00000000` |
 
-## Additional suggested screenshot coverage
-
-The existing captures do not cover every useful variation. If comprehensive screenshots are required, add these cases manually:
-
-| Feature | Input / settings | Expected output |
-| --- | --- | --- |
-| Conversion | `-Infinity` | `0xF8000000` |
-| Conversion | `7.50` | `0x223003D0`, retains trailing zero |
-| Conversion | `9.999999e96` | `0x77F3FCFF`, maximum finite |
-| Conversion | `1e-95` | Minimum positive normal |
-| Conversion | `1e-102` | `0E-101`, underflow |
-| Conversion | `1234567.89` | `1234568`, precision rounding |
-| Rounding | Decimal `2.124`, 2 places | `2.12 / 2.13 / 2.12 / 2.12` |
-| Rounding | Binary `1.01`, 2 places | `1.01` in all modes |
-| Rounding | Decimal `3.5`, 0 places | `3 / 4 / 3 / 4` |
-| Rounding | Decimal `3.14159`, 3 significant digits | `3.14 / 3.15 / 3.14 / 3.14` |
-| Subtraction | `1 − 0.00000045`, all four modes | `0.9999995 / 0.9999996 / 0.9999995 / 0.9999996` |
-| Subtraction | `9.999999e96 − (-9.999999e96)`, nearest | Infinity |
-| Division | `10 ÷ 4`, nearest | 2.5 |
-| Division | `5 ÷ 0`, nearest | Infinity |
-| Division | Hex `22500010 ÷ 22500004`, nearest | 2.5 |
-| Arithmetic | Invalid hex `GGGGGGGG` | Error message |
