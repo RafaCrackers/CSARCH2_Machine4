@@ -39,7 +39,7 @@ CSARCH2_Machine4/
 │   ├── arithmetic/
 │   └── README.md
 ├── ANALYSIS.md
-├── README.md
+└── README.md
 ```
 
 ## Test evidence
