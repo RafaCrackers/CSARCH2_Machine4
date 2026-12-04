@@ -2,8 +2,6 @@
 
 These are the original program captures, renamed and grouped by feature. One repeat capture of `123` was omitted. Each row links to the original image. Rounding results are ordered chopping / round-up / round-down / nearest-even. `nearest` means round-to-nearest, ties-to-even.
 
-The expected results are also checked by the local test script. Screenshots demonstrate representative cases, not every possible input.
-
 ## 1. Decimal to Decimal32 conversion
 
 ### Normal Cases
