@@ -35,8 +35,24 @@ CSARCH2_Machine4/
 │   └── dpd.js
 ├── screenshots/
 │   ├── conversion/
+│   │   ├── normal-cases/
+│   │   ├── special-cases/
+│   │   ├── edge-cases/
+│   │   └── invalid-inputs/
 │   ├── rounding/
+│   │   ├── special-cases/
+│   │   ├── different-inputs/
+│   │   ├── edge-cases/
+│   │   └── invalid-inputs/
 │   ├── arithmetic/
+│   │   ├── subtraction/
+│   │   │   ├── normal-cases/
+│   │   │   ├── special-cases/
+│   │   │   └── different-inputs/
+│   │   └── division/
+│   │       ├── rounding-methods/
+│   │       ├── special-cases/
+│   │       └── edge-cases/
 │   └── README.md
 ├── ANALYSIS.md
 └── README.md
