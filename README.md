@@ -1,56 +1,81 @@
-# Decimal 32-bit Floating-Point Machine
+# CSARCH2 — Machine 4: Decimal 32-bit Floating-Point Machine
 
-Web app for IEEE 754 decimal32 (DPD): conversion, rounding methods, subtraction and division.
+Case Project #2: Computing Machine
 
-- Live site: ADD LINK (also put it in the repo's About / Website field)
-- Video walkthrough: ADD YOUTUBE LINK
-- Run: open `index.html` in a browser.
-- Files: `index.html`, `css/style.css`, `js/dpd.js`, `js/decimal.js`, `js/app.js`, `ANALYSIS.md`, `screenshots/`
+A web-based simulator for IEEE 754 decimal single-precision (Decimal32) using Densely Packed Decimal (DPD). The application is written in HTML, CSS and JavaScript and runs entirely in the browser.
 
-## Test cases (type the input, compare with the expected output)
+## Project links
 
-### 1. Convert
-| Input | Hex | Decimal shown |
-|---|---|---|
-| -13.25 | 0xA23005A5 | -13.25 |
-| 7.50 | 0x223003D0 | 7.50 |
-| 0 | 0x22500000 | 0 |
-| -0 | 0xA2500000 | -0 |
-| 9.999999e96 | 0x77F3FCFF | 9999999E+90 |
-| 1e97 | 0x78000000 | Infinity (overflow) |
-| 1e-101 | 0x00000001 | 1E-101 (smallest subnormal) |
-| 1e-102 | 0x00000000 | 0E-101 (underflow) |
-| 1234567.89 | 0x2654D2E8 | 1234568 (rounded) |
-| Infinity / -Infinity / NaN | 0x78000000 / 0xF8000000 / 0x7C000000 | |
+- **Live simulator:** PASTE_DEPLOYED_WEBSITE_URL_HERE
+- **YouTube demonstration:** PASTE_YOUTUBE_URL_HERE
+- **Source repository:** [CSARCH2_Machine4](https://github.com/RafaCrackers/CSARCH2_Machine4)
+- **Analysis write-up:** [ANALYSIS.md](ANALYSIS.md)
+- **Test case screenshots:** [Screenshot index](screenshots/README.md)
 
-### 2. Rounding (chop / up / down / nearest-even)
-| Format, number, digits | Results |
-|---|---|
-| Decimal 2.125, 2 places | 2.12 / 2.13 / 2.12 / 2.12 |
-| Decimal 2.135, 2 places | 2.13 / 2.14 / 2.13 / 2.14 |
-| Decimal -2.125, 2 places | -2.12 / -2.12 / -2.13 / -2.12 |
-| Decimal 2.5, 0 places | 2 / 3 / 2 / 2 |
-| Decimal 3.14159, 3 significant | 3.14 / 3.15 / 3.14 / 3.14 |
-| Decimal 9.99, 2 significant | 9.9 / 10 / 9.9 / 10 |
-| Binary 10.101, 2 places | 10.10 / 10.11 / 10.10 / 10.10 (decimal 2.50 / 2.75 / 2.50 / 2.50) |
-| Binary 1011.1, 0 places | 1011 / 1100 / 1011 / 1100 |
+## Features
 
-### 3. Arithmetic
-| A, B, operation, mode | Result (hex, decimal) |
-|---|---|
-| 7.50 - 2.25, nearest | 0x223002A5, 5.25 |
-| 0xA23003D0 (hex) - 2.25, nearest | 0xA23002FD, -9.75 |
-| 1 - 1, round-down | 0xA2500000, -0 |
-| Infinity - Infinity | 0x7C000000, NaN |
-| 10000000 - 0.0000001, nearest | 0x26600000, 10000000 |
-| 1 / 3, nearest | 0x2DE6CDB3, 0.3333333 |
-| 1 / 3, chop | 0x2DE6CDB3, 0.3333333 |
-| 1 / 3, round-up | 0x2DE6CDB4, 0.3333334 |
-| 1 / 3, round-down | 0x2DE6CDB3, 0.3333333 |
-| 1 / 0 | 0x78000000, Infinity |
-| -1 / 0 | 0xF8000000, -Infinity |
-| 0 / 0 | 0x7C000000, NaN |
-| 1 / Infinity | 0x00000000, 0E-101 (zero) |
-| 1e-100 / 3, nearest | 0x00000003, 3E-101 |
-| 9e96 / 1e-5, chop | 0x77F3FCFF, 9999999E+90 |
-| 9e96 / 1e-5, nearest | 0x78000000, Infinity |
+| Feature | Description |
+| --- | --- |
+| Decimal32 conversion | Converts decimal inputs, including special values, to spaced binary and hexadecimal representations. |
+| Rounding methods | Demonstrates chopping, round-up, round-down and nearest ties-to-even. Accepts decimal and binary inputs, with fractional or significant-digit precision. |
+| Arithmetic operations | Performs subtraction and division with a selectable rounding method; accepts decimal or DPD hexadecimal operands and displays step-by-step solutions plus decimal, binary and hexadecimal results. |
+
+## How to run
+
+1. Open the live simulator link above, or clone/download the repository.
+2. Open `index.html` in Chrome, Edge or another modern browser.
+3. Select a feature, enter the inputs and click Convert, Round or Calculate.
+
+No build process, server or external JavaScript library is required. For GitHub Pages, publish the `main` branch from `/ (root)` if using branch-based deployment. Keep the existing custom domain or hosting settings if already configured.
+
+## Repository structure
+
+```text
+CSARCH2_Machine4/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   ├── app.js
+│   ├── decimal.js
+│   └── dpd.js
+├── screenshots/
+│   ├── conversion/
+│   ├── rounding/
+│   ├── arithmetic/
+│   └── README.md
+├── tests/
+│   └── test.js
+├── ANALYSIS.md
+├── README.md
+└── .nojekyll
+```
+
+## Test evidence
+
+The [screenshot index](screenshots/README.md) contains 27 distinct captures grouped by feature and case category, with the inputs, expected results and image links. It also lists suggested additional coverage.
+
+| Feature | Screenshot cases |
+| --- | ---: |
+| Conversion | 11 |
+| Rounding methods | 5 |
+| Subtraction | 5 |
+| Division | 6 |
+| Total | 27 |
+
+To repeat the checks against the calculation engine, install Node.js (only needed for automated tests) and run:
+
+```sh
+node tests/test.js
+```
+
+The test script compares the calculation outputs with the documented screenshot cases; it does not automate the browser interface. The screenshots are representative examples rather than exhaustive coverage of all inputs.
+
+## Implementation notes
+
+- Decimal32 uses seven significant decimal digits and DPD encoding (not BID).
+- Decimal operands are converted using nearest-even before arithmetic; the selected rounding mode is applied to the operation result.
+- The exact intermediate calculations use BigInt fractions. The implementation handles signed zero, Infinity, NaN, overflow and subnormals.
+- IEEE exception flags, signaling NaNs and NaN payload propagation are outside the simulator's scope.
+
+See [ANALYSIS.md](ANALYSIS.md) for the representation and algorithms.
